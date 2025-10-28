@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel Survey System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --laravel-red: #ff2d20;
+            --laravel-dark-red: #dc2626;
+            --laravel-light-red: #f87171;
+            --laravel-gray: #6b7280;
+            --laravel-dark-gray: #1f2937;
+            --laravel-light-gray: #f3f4f6;
+            --laravel-white: #ffffff;
+            --laravel-black: #000000;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--laravel-dark-gray);
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            min-height: 100vh;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--laravel-red) 0%, var(--laravel-dark-red) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,106.7C1248,96,1344,96,1392,96L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+        }
+
+        .login-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            color: var(--laravel-white);
+            position: relative;
+            z-index: 1;
+        }
+
+        .laravel-logo {
+            width: 120px;
+            height: 120px;
+            background: var(--laravel-white);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .laravel-logo svg {
+            width: 80px;
+            height: 80px;
+        }
+
+        .login-left h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .login-left p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .login-right {
+            flex: 1;
+            background: var(--laravel-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-form {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-form h2 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--laravel-dark-gray);
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--laravel-dark-gray);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--laravel-white);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--laravel-red);
+            box-shadow: 0 0 0 3px rgba(255, 45, 32, 0.1);
+        }
+
+        .password-toggle {
+            position: relative;
+        }
+
+        .password-toggle button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--laravel-gray);
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .remember-forgot label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            color: var(--laravel-gray);
+        }
+
+        .remember-forgot a {
+            color: var(--laravel-red);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--laravel-red);
+            color: var(--laravel-white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .login-btn:hover {
+            background: var(--laravel-dark-red);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(255, 45, 32, 0.3);
+        }
+
+        .demo-accounts {
+            background: var(--laravel-light-gray);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .demo-accounts h3 {
+            font-size: 0.9rem;
+            color: var(--laravel-gray);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .demo-account {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--laravel-white);
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .demo-account:hover {
+            transform: translateX(5px);
+            border-color: var(--laravel-red);
+            box-shadow: 0 5px 15px rgba(255, 45, 32, 0.2);
+        }
+
+        .demo-account span {
+            font-size: 0.85rem;
+            color: var(--laravel-dark-gray);
+        }
+
+        .demo-account .role {
+            background: var(--laravel-red);
+            color: var(--laravel-white);
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Main Survey Container */
+        .survey-container {
+            display: none;
+            min-height: 100vh;
+            background: var(--laravel-light-gray);
+        }
+
+        /* Navigation */
+        header {
+            background: var(--laravel-white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--laravel-dark-gray);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--laravel-red);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--laravel-white);
+            font-weight: bold;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: var(--laravel-light-gray);
+            border-radius: 25px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--laravel-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--laravel-white);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--laravel-dark-gray);
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: var(--laravel-red);
+            color: var(--laravel-white);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--laravel-dark-red);
+        }
+
+        /* Survey Page */
+        .survey-page {
+            display: none;
+            padding: 2rem 5%;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .survey-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-bar {
+            background: var(--laravel-light-gray);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--laravel-red), var(--laravel-light-red));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .question-card {
+            background: var(--laravel-white);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-number {
+            background: var(--laravel-red);
+            color: var(--laravel-white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--laravel-dark-gray);
+            margin-bottom: 1.5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: var(--laravel-light-gray);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background: var(--laravel-white);
+            border-color: var(--laravel-red);
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 1rem;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--laravel-red);
+        }
+
+        .option.selected {
+            background: var(--laravel-white);
+            border-color: var(--laravel-red);
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--laravel-red);
+            box-shadow: 0 0 0 3px rgba(255, 45, 32, 0.1);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .nav-btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn.prev {
+            background: var(--laravel-light-gray);
+            color: var(--laravel-dark-gray);
+        }
+
+        .nav-btn.prev:hover {
+            background: #e5e7eb;
+        }
+
+        .nav-btn.next {
+            background: var(--laravel-red);
+            color: var(--laravel-white);
+        }
+
+        .nav-btn.next:hover {
+            background: var(--laravel-dark-red);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results Page */
+        .results-page {
+            display: none;
+            padding: 2rem 5%;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .results-page.active {
+            display: block;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--laravel-red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 3rem;
+            color: var(--laravel-white);
+        }
+
+        .results-title {
+            font-size: 2rem;
+            color: var(--laravel-dark-gray);
+            margin-bottom: 1rem;
+        }
+
+        .results-message {
+            font-size: 1.1rem;
+            color: var(--laravel-gray);
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--laravel-white);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--laravel-light-gray);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: var(--laravel-dark-gray);
+        }
+
+        .summary-value {
+            color: var(--laravel-gray);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn.primary {
+            background: var(--laravel-red);
+            color: var(--laravel-white);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--laravel-dark-red);
+        }
+
+        .action-btn.secondary {
+            background: var(--laravel-light-gray);
+            color: var(--laravel-dark-gray);
+        }
+
+        .action-btn.secondary:hover {
+            background: #e5e7eb;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: var(--laravel-dark-gray);
+            color: var(--laravel-white);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: var(--laravel-red);
+        }
+
+        .notification.error {
+            background: var(--laravel-dark-gray);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .login-left {
+                padding: 2rem;
+            }
+
+            .login-left h1 {
+                font-size: 2rem;
+            }
+
+            .survey-page {
+                padding: 1rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-left">
+            <div class="laravel-logo">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#FF2D20"/>
+                    <path d="M2 17L12 22L22 17" stroke="#FF2D20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="#FF2D20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h1>Laravel Survey</h1>
+            <p>Sistem survei profesional dengan framework Laravel terpercaya</p>
+        </div>
+        <div class="login-right">
+            <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+                <h2>Selamat Datang</h2>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required placeholder="Masukkan username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-toggle">
+                        <input type="password" id="password" name="password" required placeholder="Masukkan password">
+                        <button type="button" onclick="togglePassword()">👁️</button>
+                    </div>
+                </div>
+                <div class="remember-forgot">
+                    <label>
+                        <input type="checkbox" id="remember"> Ingat saya
+                    </label>
+                    <a href="#">Lupa password?</a>
+                </div>
+                <button type="submit" class="login-btn">Masuk</button>
+                
+                <div class="demo-accounts">
+                    <h3>Akun Demo (Klik untuk login otomatis)</h3>
+                    <div class="demo-account" onclick="loginDemo('admin', 'admin123')">
+                        <span>Username: admin | Password: admin123</span>
+                        <span class="role">Administrator</span>
+                    </div>
+                    <div class="demo-account" onclick="loginDemo('user', 'user123')">
+                        <span>Username: user | Password: user123</span>
+                        <span class="role">User</span>
+                    </div>
+                    <div class="demo-account" onclick="loginDemo('surveyor', 'survey123')">
+                        <span>Username: surveyor | Password: survey123</span>
+                        <span class="role">Surveyor</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Survey Container -->
+    <div class="survey-container" id="surveyContainer">
+        <header>
+            <nav>
+                <div class="logo">
+                    <div class="logo-icon">L</div>
+                    <span>Laravel Survey</span>
+                </div>
+                <div class="nav-actions">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">A</div>
+                        <span class="user-name" id="userName">Admin</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Keluar</button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Survey Pages -->
+        <div class="survey-page active" id="surveyPage">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 10%"></div>
+            </div>
+
+            <!-- Question 1 -->
+            <div class="question-card" id="question1">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 1/10</span>
+                </div>
+                <div class="question-text">Berapa usia Anda saat ini?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q1" value="18-25">
+                        <span>18-25 tahun</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="26-35">
+                        <span>26-35 tahun</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="36-45">
+                        <span>36-45 tahun</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="46-55">
+                        <span>46-55 tahun</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q1" value="56+">
+                        <span>56 tahun ke atas</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question-card" id="question2" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 2/10</span>
+                </div>
+                <div class="question-text">Apa tingkat pendidikan terakhir Anda?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q2" value="sd">
+                        <span>SD/Sederajat</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="smp">
+                        <span>SMP/Sederajat</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="sma">
+                        <span>SMA/Sederajat</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="d3">
+                        <span>Diploma (D1-D3)</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="s1">
+                        <span>Sarjana (S1)</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="s2">
+                        <span>Pascasarjana (S2/S3)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question-card" id="question3" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 3/10</span>
+                </div>
+                <div class="question-text">Apakah pekerjaan utama Anda saat ini?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q3" value="pelajar">
+                        <span>Pelajar/Mahasiswa</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="swasta">
+                        <span>Karyawan Swasta</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="pns">
+                        <span>Pegawai Negeri Sipil</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="wirausaha">
+                        <span>Wirausaha/Pengusaha</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="freelance">
+                        <span>Freelancer</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="lainnya">
+                        <span>Lainnya</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="question-card" id="question4" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 4/10</span>
+                </div>
+                <div class="question-text">Berapa pendapatan bulanan Anda?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q4" value="<2jt">
+                        <span>Kurang dari Rp 2 juta</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="2-5jt">
+                        <span>Rp 2 - 5 juta</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="5-10jt">
+                        <span>Rp 5 - 10 juta</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="10-20jt">
+                        <span>Rp 10 - 20 juta</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value=">20jt">
+                        <span>Lebih dari Rp 20 juta</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="question-card" id="question5" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 5/10</span>
+                </div>
+                <div class="question-text">Seberapa puas Anda dengan layanan kami?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q5" value="sangat-tidak-puas">
+                        <span>Sangat Tidak Puas</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="tidak-puas">
+                        <span>Tidak Puas</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="cukup">
+                        <span>Cukup Puas</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="puas">
+                        <span>Puas</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="sangat-puas">
+                        <span>Sangat Puas</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 6 -->
+            <div class="question-card" id="question6" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 6/10</span>
+                </div>
+                <div class="question-text">Fitur mana yang paling Anda sukai?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q6" value="ui">
+                        <span>Tampilan User Interface</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="fitur">
+                        <span>Kelengkapan Fitur</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="kecepatan">
+                        <span>Kecepatan Sistem</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="keamanan">
+                        <span>Keamanan Data</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="support">
+                        <span>Layanan Support</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 7 -->
+            <div class="question-card" id="question7" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 7/10</span>
+                </div>
+                <div class="question-text">Seberapa sering Anda menggunakan layanan kami?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q7" value="harian">
+                        <span>Setiap Hari</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="mingguan">
+                        <span>Beberapa kali seminggu</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="bulanan">
+                        <span>Beberapa kali sebulan</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="jarang">
+                        <span>Jarang (beberapa kali setahun)</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="pertama">
+                        <span>Ini pertama kalinya</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 8 -->
+            <div class="question-card" id="question8" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 8/10</span>
+                </div>
+                <div class="question-text">Apakah Anda akan merekomendasikan layanan kami kepada orang lain?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q8" value="pasti">
+                        <span>Tentu, pasti akan merekomendasikan</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q8" value="mungkin">
+                        <span>Mungkin akan merekomendasikan</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q8" value="ragu">
+                        <span>Ragu-ragu</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q8" value="tidak">
+                        <span>Tidak akan merekomendasikan</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 9 -->
+            <div class="question-card" id="question9" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 9/10</span>
+                </div>
+                <div class="question-text">Apa yang perlu kami tingkatkan?</div>
+                <textarea class="text-input" id="q9" placeholder="Tuliskan saran atau kritik Anda..."></textarea>
+            </div>
+
+            <!-- Question 10 -->
+            <div class="question-card" id="question10" style="display: none;">
+                <div class="question-header">
+                    <span class="question-number">Pertanyaan 10/10</span>
+                </div>
+                <div class="question-text">Apakah ada tambahan komentar atau saran?</div>
+                <textarea class="text-input" id="q10" placeholder="Tuliskan komentar tambahan..."></textarea>
+            </div>
+
+            <div class="navigation-buttons">
+                <button class="nav-btn prev" id="prevBtn" onclick="previousQuestion()" disabled>Sebelumnya</button>
+                <button class="nav-btn next" id="nextBtn" onclick="nextQuestion()">Selanjutnya</button>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div class="results-page" id="resultsPage">
+            <div class="success-icon">✓</div>
+            <h2 class="results-title">Terima Kasih!</h2>
+            <p class="results-message">Survei Anda telah berhasil disimpan. Kami sangat menghargai waktu dan partisipasi Anda.</p>
+            
+            <div class="summary-card">
+                <h3 style="margin-bottom: 1rem; color: var(--laravel-dark-gray);">Ringkasan Jawaban</h3>
+                <div class="summary-item">
+                    <span class="summary-label">Username:</span>
+                    <span class="summary-value" id="summaryUsername">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Pertanyaan:</span>
+                    <span class="summary-value">10 Pertanyaan</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Waktu Pengerjaan:</span>
+                    <span class="summary-value" id="summaryTime">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Tanggal:</span>
+                    <span class="summary-value" id="summaryDate">-</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn secondary" onclick="downloadResults()">Download Hasil</button>
+                <button class="action-btn primary" onclick="newSurvey">Survei Baru</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        let currentUser = null;
+        let currentQuestion = 1;
+        let totalQuestions = 10;
+        let surveyData = {};
+        let startTime = null;
+
+        // Login functionality
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple authentication
+            if ((username === 'admin' && password === 'admin123') || 
+                (username === 'user' && password === 'user123') || 
+                (username === 'surveyor' && password === 'survey123')) {
+                loginSuccess(username);
+            } else {
+                showNotification('Username atau password salah!', 'error');
+            }
+        }
+
+        function loginDemo(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+            loginSuccess(username);
+        }
+
+        function loginSuccess(username) {
+            currentUser = username;
+            startTime = new Date();
+            
+            // Update user info
+            document.getElementById('userAvatar').textContent = username.charAt(0).toUpperCase();
+            document.getElementById('userName').textContent = username;
+            
+            // Show survey container
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('surveyContainer').style.display = 'block';
+            
+            showNotification(`Selamat datang, ${username}!`, 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            currentQuestion = 1;
+            surveyData = {};
+            
+            // Reset form
+            document.getElementById('loginForm').reset();
+            
+            // Show login page
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('surveyContainer').style.display = 'none';
+            
+            // Reset survey
+            resetSurvey();
+            
+            showNotification('Anda telah keluar dari sistem', 'success');
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        }
+
+        // Survey functionality
+        function nextQuestion() {
+            // Save current answer
+            saveCurrentAnswer();
+            
+            // Validate current question
+            if (!validateCurrentQuestion()) {
+                showNotification('Silakan jawab pertanyaan ini terlebih dahulu!', 'error');
+                return;
+            }
+            
+            // Hide current question
+            document.getElementById(`question${currentQuestion}`).style.display = 'none';
+            
+            // Move to next question
+            currentQuestion++;
+            
+            if (currentQuestion > totalQuestions) {
+                showResults();
+            } else {
+                // Show next question
+                document.getElementById(`question${currentQuestion}`).style.display = 'block';
+                updateProgress();
+                updateButtons();
+            }
+        }
+
+        function previousQuestion() {
+            // Save current answer
+            saveCurrentAnswer();
+            
+            // Hide current question
+            document.getElementById(`question${currentQuestion}`).style.display = 'none';
+            
+            // Move to previous question
+            currentQuestion--;
+            
+            // Show previous question
+            document.getElementById(`question${currentQuestion}`).style.display = 'block';
+            updateProgress();
+            updateButtons();
+        }
+
+        function saveCurrentAnswer() {
+            if (currentQuestion === 9) {
+                surveyData.q9 = document.getElementById('q9').value;
+            } else if (currentQuestion === 10) {
+                surveyData.q10 = document.getElementById('q10').value;
+            } else {
+                const selectedOption = document.querySelector(`input[name="q${currentQuestion}"]:checked`);
+                if (selectedOption) {
+                    surveyData[`q${currentQuestion}`] = selectedOption.value;
+                }
+            }
+        }
+
+        function validateCurrentQuestion() {
+            if (currentQuestion === 9) {
+                return document.getElementById('q9').value.trim() !== '';
+            } else if (currentQuestion === 10) {
+                return document.getElementById('q10').value.trim() !== '';
+            } else {
+                return document.querySelector(`input[name="q${currentQuestion}"]:checked`) !== null;
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Update previous button
+            prevBtn.disabled = currentQuestion === 1;
+            
+            // Update next button text
+            if (currentQuestion === totalQuestions) {
+                nextBtn.textContent = 'Selesai';
+            } else {
+                nextBtn.textContent = 'Selanjutnya';
+            }
+        }
+
+        function showResults() {
+            // Calculate time spent
+            const endTime = new Date();
+            const timeSpent = Math.floor((endTime - startTime) / 1000);
+            const minutes = Math.floor(timeSpent / 60);
+            const seconds = timeSpent % 60;
+            
+            // Update summary
+            document.getElementById('summaryUsername').textContent = currentUser;
+            document.getElementById('summaryTime').textContent = `${minutes} menit ${seconds} detik`;
+            document.getElementById('summaryDate').textContent = new Date().toLocaleString('id-ID');
+            
+            // Hide survey page and show results
+            document.getElementById('surveyPage').classList.remove('active');
+            document.getElementById('resultsPage').classList.add('active');
+            
+            showNotification('Survei berhasil diselesaikan!', 'success');
+        }
+
+        function resetSurvey() {
+            currentQuestion = 1;
+            surveyData = {};
+            
+            // Reset all questions
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`question${i}`).style.display = 'none';
+            }
+            document.getElementById('question1').style.display = 'block';
+            
+            // Reset form inputs
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.checked = false;
+            });
+            document.querySelectorAll('textarea').forEach(textarea => {
+                textarea.value = '';
+            });
+            
+            // Reset progress
+            updateProgress();
+            updateButtons();
+            
+            // Show survey page
+            document.getElementById('surveyPage').classList.add('active');
+            document.getElementById('resultsPage').classList.remove('active');
+        }
+
+        function newSurvey() {
+            startTime = new Date();
+            resetSurvey();
+            showNotification('Survei baru dimulai!', 'success');
+        }
+
+        function downloadResults() {
+            // Create results text
+            let results = `LAPORAN HASIL SURVEI\n`;
+            results += `========================\n\n`;
+            results += `Username: ${currentUser}\n`;
+            results += `Tanggal: ${new Date().toLocaleString('id-ID')}\n\n`;
+            results += `JAWABAN SURVEI:\n`;
+            results += `----------------\n`;
+            
+            const questions = [
+                'Usia',
+                'Tingkat Pendidikan',
+                'Pekerjaan',
+                'Pendapatan Bulanan',
+                'Tingkat Kepuasan',
+                'Fitur Favorit',
+                'Frekuensi Penggunaan',
+                'Rekomendasi',
+                'Saran Perbaikan',
+                'Komentar Tambahan'
+            ];
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                results += `${i}. ${questions[i-1]}: ${surveyData[`q${i}`] || 'Tidak dijawab'}\n`;
+            }
+            
+            // Create and download file
+            const blob = new Blob([results], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `survey_results_${currentUser}_${Date.now()}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Hasil survei berhasil diunduh!', 'success');
+        }
+
+        // Notification system
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification show ${type}`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Add click handlers for options
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from siblings
+                    this.parentElement.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
